@@ -19,6 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
 :root{
   --petrol:#154D72; --petrol-2:#0f3a57; --petrol-soft:#dfe9f1;
@@ -129,6 +130,8 @@ table.pos th{font-size:12.5px;color:var(--muted);text-align:left;font-weight:600
 table.pos td{padding:.3rem .3rem;vertical-align:middle}
 table.pos td.tot{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600;padding-right:.5rem}
 table.pos input{padding:.4rem .45rem}
+table.pos tr.txt td{padding-top:0;padding-bottom:.6rem}
+table.pos tr.txt textarea{min-height:3rem;font-size:14px}
 table.pos .x{border:0;background:none;color:var(--red);font-size:20px;line-height:1;padding:.2rem .4rem}
 .totals{margin-left:auto;width:min(340px,100%);margin-top:.8rem;font-variant-numeric:tabular-nums}
 .totals div{display:flex;justify-content:space-between;padding:.2rem 0}
@@ -309,6 +312,7 @@ table.cat th{font-size:12.5px;color:var(--muted);font-weight:600}
         <span class="hint" id="listHint"></span>
         <button class="btn" data-act="import">PDF-Liste importieren</button>
         <button class="btn" data-act="exportAll" id="btnExportAll">Alle exportieren</button>
+        <button class="btn primary" data-act="yearEnd" id="btnYearEnd">Jahresabschluss: alle als ZIP</button>
         <button class="btn warn" data-act="deleteShown" id="btnDeleteShown">Alle löschen</button>
         <button class="btn primary" data-act="new">Neue Rechnung</button>
       </div>
@@ -485,7 +489,12 @@ function buildPdf(inv,S,logo){
     d.text(`${fmtQty(p.menge)} ${String(p.einheit||'').replace(/²/g,'2').replace(/³/g,'3')}`.trim(),132,y,{align:'right'});
     d.text(`${F(p.preis)} CHF`,163,y,{align:'right'});
     d.text(`${F(round2((+p.menge||0)*(+p.preis||0)))} CHF`,R-1,y,{align:'right'});
-    y+=Math.max(1,lines.length)*4.6+1.4;
+    y+=Math.max(1,lines.length)*4.6;
+    const txt=String(p.text||'').trim();
+    if(txt){ font('italic',9,[85,85,85]); const tl=d.splitTextToSize(txt.replace(/²/g,'2'),112);
+      for(const l of tl){ if(y>268){d.addPage(); y=20; head(); font('italic',9,[85,85,85]);} d.text(l,L+3,y); y+=4; }
+      font('normal',10); y+=.6; }
+    y+=1.4;
   }
   if(!pos.length){font('italic',10,[120,120,120]); d.text('Keine Positionen',L+1,y); y+=6;}
 
@@ -668,6 +677,7 @@ function renderList(){
     $('#listHint').textContent={neu:'Rechnungen bleiben hier, bis sie als PDF exportiert sind.',gesendet:`Exportierte Rechnungen. Nach ${+S.zahlungsfrist||30} Tagen ohne Zahlung kommen sie unter «Achtung Mahnung».`,mahnung:'Diese Rechnungen sind überfällig. Erinnerung senden oder als bezahlt markieren.',bezahlt:'Bezahlte Rechnungen.'}[tab]||'';
   }
   show('#btnExportAll',!search&&tab==='neu'&&list.length>1);
+  show('#btnYearEnd',!search&&tab==='bezahlt'&&list.length>0);
   shownList=list; show('#btnDeleteShown',list.length>0); $('#btnDeleteShown').textContent=search?`${list.length} Treffer löschen`:`Alle ${list.length} löschen`;
   list.sort((a,b)=>String(b.nr||'').localeCompare(String(a.nr||''))||String(b.datum||'').localeCompare(String(a.datum||'')));
   if(!list.length){
@@ -698,6 +708,57 @@ function renderList(){
         <td class="acts c-acts">${acts}</td></tr>`;}).join('')}</tbody></table>`;
 }
 
+/* ---------- Jahresabschluss ---------- */
+let yearEndList=[];
+function openYearEnd(){
+  const arc=invoices.filter(i=>i.status==='bezahlt');
+  const years=[...new Set(arc.map(i=>String(i.datum||'').slice(0,4)).filter(Boolean))].sort().reverse();
+  $('#overlay').innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Jahresabschluss" style="max-width:640px">
+    <div class="sheet-head"><h2>Jahresabschluss</h2><button class="btn" data-act="closeYE">Schliessen</button></div>
+    <div class="sheet-body" id="yeBody">
+      <div class="card"><h3>1. Exportieren</h3>
+        <p style="margin-top:0">Alle bezahlten Rechnungen werden als PDF in einen Ordner gepackt (ZIP-Datei). Dazu kommt eine Übersichtsliste (CSV, öffnet sich in Excel) mit allen Beträgen.</p>
+        <div class="grid">
+          <label>Jahr (Rechnungsdatum)<select id="yeYear"><option value="">Alle Jahre (${arc.length})</option>${years.map(y=>`<option value="${y}">${y} (${arc.filter(i=>String(i.datum).startsWith(y)).length})</option>`).join('')}</select></label>
+        </div>
+        <button class="btn primary" data-act="yeExport" style="margin-top:.9rem">ZIP herunterladen</button>
+        <div class="msg" id="yeMsg" style="margin-top:.5rem"></div>
+      </div>
+      <div class="card hidden" id="yeStep2"><h3>2. Aus dem Archiv löschen</h3>
+        <p style="margin-top:0">Prüfe zuerst, ob die ZIP-Datei in deinem Download-Ordner liegt und sich öffnen lässt. Erst dann löschen.</p>
+        <button class="btn warn" data-act="yeDelete" id="yeDelBtn">Exportierte Rechnungen jetzt löschen</button>
+      </div>
+    </div></div>`;
+  show('#overlay');
+}
+const csvCell=v=>{const t=String(v??''); return /[;"\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;};
+async function yearEndExport(){
+  const y=$('#yeYear').value;
+  yearEndList=invoices.filter(i=>i.status==='bezahlt'&&(!y||String(i.datum).startsWith(y)));
+  if(!yearEndList.length){$('#yeMsg').textContent='Keine Rechnungen für diese Auswahl.';return;}
+  if(typeof JSZip==='undefined'){$('#yeMsg').textContent='ZIP-Bibliothek konnte nicht geladen werden. Seite neu laden.';return;}
+  const folder=`5B Rechnungen ${y||'Archiv'}`; const zip=new JSZip(); const dir=zip.folder(folder);
+  const used=new Set(); const rows=[['Rechnungs-Nr.','Rechnungsdatum','KW','Kunde','Objekt','Auftrags-Nr.','Zusatz','Netto CHF','MwSt CHF','Total CHF','Gesendet','Bezahlt']];
+  let sumN=0,sumM=0,sumT=0;
+  const sorted=yearEndList.slice().sort((a,b)=>String(a.nr).localeCompare(String(b.nr)));
+  for(let k=0;k<sorted.length;k++){
+    const inv=sorted[k]; $('#yeMsg').style.color='var(--muted)'; $('#yeMsg').textContent=`PDF ${k+1} von ${sorted.length} …`;
+    let name=pdfFileName(inv,S); while(used.has(name))name=name.replace(/\.pdf$/,'_.pdf'); used.add(name);
+    dir.file(name, buildPdf(inv,S,logoInfo).output('arraybuffer'));
+    const T=calcTotals(inv,S); sumN+=T.sub; sumM+=T.mwst; sumT+=T.total;
+    rows.push([inv.nr,isoToCh(inv.datum),kw2(inv.kw),inv.kunde,inv.objekt,inv.auftragsnr,inv.bemerkung,T.sub.toFixed(2),T.mwst.toFixed(2),T.total.toFixed(2),isoToCh(inv.sentDate),isoToCh(inv.paidDate)]);
+    if(k%10===9) await new Promise(r=>setTimeout(r));
+  }
+  rows.push(['TOTAL','','','','','','',round2(sumN).toFixed(2),round2(sumM).toFixed(2),round2(sumT).toFixed(2),'','']);
+  dir.file(`Übersicht ${y||'Archiv'}.csv`, '\ufeff'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n'));
+  $('#yeMsg').textContent='ZIP wird erstellt …';
+  const blob=await zip.generateAsync({type:'blob'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`${folder}.zip`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  $('#yeMsg').style.color='var(--green)'; $('#yeMsg').textContent=`${sorted.length} Rechnungen exportiert · Total CHF ${fmt(sumT)}`;
+  $('#yeDelBtn').textContent=`${sorted.length} exportierte Rechnungen jetzt löschen`; show('#yeStep2');
+}
+
 /* ---------- Mehrere Rechnungen löschen ---------- */
 async function deleteMany(list,label){
   if(!list.length)return;
@@ -718,7 +779,8 @@ async function nextNumber(iso){
   return (iso||todayIso()).replace(/-/g,'.')+'.'+String(n).padStart(2,'0');
 }
 function catItem(key){return S.katalog.find(k=>k.key===key);}
-function posFromCat(key,menge=0){const c=catItem(key)||{bez:key,einheit:'',preis:0}; return {key, bez:c.bez, einheit:c.einheit, menge, preis:+c.preis||0};}
+const isRegie=p=>p.key==='regie'||/^regie/i.test(String(p.bez||'').trim());
+function posFromCat(key,menge=0){const c=catItem(key)||{bez:key,einheit:'',preis:0}; const p={key, bez:c.bez, einheit:c.einheit, menge, preis:+c.preis||0}; if(isRegie(p))p.text=''; return p;}
 function blankInvoice(){return {status:'neu',nr:'',datum:todayIso(),kw:isoWeek(todayIso()),auftragsDatum:'',kunde:'',auftragsnr:'',objekt:'',bemerkung:'',memo:'',empfaenger:S.empfaenger,erinnerung:'',mwstSatz:S.mwstSatz,positionen:[]};}
 function plain(o){return JSON.parse(JSON.stringify(o));}
 /* Neue Rechnung mit gleichem Kunden, Objekt und Auftrags-Nr. (Positionen ohne Mengen) */
@@ -736,6 +798,7 @@ async function saveInvoice(inv){
 }
 
 async function exportPdf(inv){
+  if((inv.positionen||[]).some(p=>isRegie(p)&&(+p.menge)&&!String(p.text||'').trim())&&!confirm('Eine Regie-Position hat keine Beschreibung. Trotzdem exportieren?'))return false;
   if(!inv.auftragsnr&&!confirm('Auftrags-Nr. fehlt. Trotzdem exportieren?'))return false;
   if(!calcTotals(inv,S).total&&!confirm('Der Rechnungsbetrag ist 0.00. Trotzdem exportieren?'))return false;
   if(!inv.id||dirty) await saveInvoice(inv);
@@ -797,7 +860,8 @@ function renderPositions(){
     <td><input data-pi="${i}" data-pf="einheit" list="units" value="${esc(p.einheit)}" aria-label="Einheit"></td>
     <td><input data-pi="${i}" data-pf="preis" type="number" step="0.05" inputmode="decimal" value="${esc(p.preis)}" aria-label="Preis"></td>
     <td class="tot" id="pt${i}">${fmt((+p.menge||0)*(+p.preis||0))}</td>
-    <td><button class="x" data-act="delPos" data-i="${i}" aria-label="Position entfernen">×</button></td></tr>`).join('')
+    <td style="white-space:nowrap">${p.text==null?`<button class="x" style="color:var(--petrol);font-size:15px" data-act="posText" data-i="${i}" title="Beschreibung hinzufügen" aria-label="Beschreibung hinzufügen">✎</button>`:''}<button class="x" data-act="delPos" data-i="${i}" aria-label="Position entfernen">×</button></td></tr>
+    ${p.text!=null?`<tr class="txt"><td colspan="6"><textarea data-pi="${i}" data-pf="text" rows="2" placeholder="${isRegie(p)?'Was wurde in Regie gemacht? z. B. Wasserschaden Nasszelle EG: Rost gebürstet, Elemente neu beplankt':'Beschreibung (erscheint im PDF unter der Position)'}" aria-label="Beschreibung">${esc(p.text)}</textarea>${isRegie(p)&&(+p.menge)&&!String(p.text).trim()?'<div class="warnline">Bitte beschreiben, wofür die Regie ist.</div>':''}</td></tr>`:''}`).join('')
     :`<tr><td colspan="6" style="color:var(--muted);padding:1rem .3rem">Noch keine Position. Oben auswählen, was gemacht wurde.</td></tr>`;
   if(!$('#units')){const dl=document.createElement('datalist');dl.id='units';dl.innerHTML=units.map(u=>`<option value="${u}">`).join('');document.body.appendChild(dl);}
   renderTotals();
@@ -819,6 +883,7 @@ $('#overlay').addEventListener('input',e=>{
   if(t.dataset.ii!=null){ importRows[+t.dataset.ii][t.dataset.if]=t.type==='checkbox'?t.checked:t.value; if(t.type==='checkbox'||t.dataset.if==='anzahl')updImportBtn(); }
 });
 $('#overlay').addEventListener('click',e=>{ if(e.target.id==='overlay') (draft?closeEditor():closeImport()); });
+// (closeImport schliesst auch den Jahresabschluss-Dialog)
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('#overlay').classList.contains('hidden')) (draft?closeEditor():closeImport()); });
 
 /* ---------- Import ---------- */
@@ -969,6 +1034,13 @@ document.addEventListener('click',async e=>{
         for(const i of list){ const c=plain(i); c.id=i.id; await exportPdf(c); await new Promise(r=>setTimeout(r,450)); }
         break; }
       case 'deleteShown': { const lbl={neu:'Neu',gesendet:'Gesendet',mahnung:'Achtung Mahnung',bezahlt:'Archiv'}; await deleteMany(shownList.slice(), search?`Suche «${search}»`:lbl[tab]); break; }
+      case 'yearEnd': openYearEnd(); break;
+      case 'closeYE': yearEndList=[]; show('#overlay',false); $('#overlay').innerHTML=''; break;
+      case 'yeExport': actEl.disabled=true; try{ await yearEndExport(); } finally{ actEl.disabled=false; } break;
+      case 'yeDelete': { if(!yearEndList.length)break;
+        if(!confirm(`${yearEndList.length} exportierte Rechnungen endgültig aus dem Archiv löschen?\n\nNur bestätigen, wenn die ZIP-Datei gespeichert ist.`))break;
+        const ids=yearEndList.map(i=>i.id); for(let i=0;i<ids.length;i+=400){ const b=writeBatch(db); ids.slice(i,i+400).forEach(id=>b.delete(doc(db,'invoices',id))); await b.commit(); }
+        toast(`${ids.length} Rechnungen gelöscht. Jahresabschluss erledigt.`); yearEndList=[]; show('#overlay',false); $('#overlay').innerHTML=''; break; }
       case 'deleteAll': await deleteMany(invoices.slice(),'alle Bereiche'); break;
       case 'dupRow': openEditor(sameObject(inv)); toast('Neue Rechnung für das gleiche Objekt. Mengen eintragen und speichern.'); break;
       case 'edDup': { if(dirty&&!confirm('Ungespeicherte Änderungen verwerfen?'))break; const src=plain(draft); dirty=false; openEditor(sameObject(src)); toast('Neue Rechnung für das gleiche Objekt. Mengen eintragen und speichern.'); break; }
@@ -986,6 +1058,7 @@ document.addEventListener('click',async e=>{
       case 'delete': if(confirm(`Rechnung ${draft.nr} endgültig löschen?`)){ await deleteDoc(doc(db,'invoices',draft.id)); toast(`${draft.nr} gelöscht`); closeEditor(true);} break;
       case 'addCat': draft.positionen.push(posFromCat(actEl.dataset.key,0)); dirty=true; renderPositions(); { const inp=document.querySelector(`[data-pi="${draft.positionen.length-1}"][data-pf="menge"]`); inp&&inp.focus(); } break;
       case 'addFree': draft.positionen.push({key:'frei',bez:'',einheit:'m²',menge:0,preis:0}); dirty=true; renderPositions(); { const inp=document.querySelector(`[data-pi="${draft.positionen.length-1}"][data-pf="bez"]`); inp&&inp.focus(); } break;
+      case 'posText': draft.positionen[+actEl.dataset.i].text=''; dirty=true; renderPositions(); { const t=document.querySelector(`textarea[data-pi="${actEl.dataset.i}"]`); t&&t.focus(); } break;
       case 'delPos': draft.positionen.splice(+actEl.dataset.i,1); dirty=true; renderPositions(); break;
       // Einstellungen
       case 'saveSettings': { const d=plain(setDraft); delete d._dirty; d.katalog=d.katalog.filter(k=>k.bez).map((k,i)=>({...k,key:k.key||('pos'+Date.now()+i),preis:+k.preis||0}));
