@@ -84,7 +84,41 @@ main{max-width:1840px;margin:0 auto;padding:1.2rem clamp(1rem,2.5vw,2.5rem)}
 .flow button.mahn.alert{background:#fbe9e7}
 .flow button.mahn[aria-selected="true"]{background:var(--red)}
 .flow button.mahn[aria-selected="true"] .n{color:#fff}
-.flow button.settings{flex:0 0 auto;min-width:0;clip-path:none;border:1px solid var(--line);border-radius:6px;margin-left:16px;padding:.75rem 1rem}
+.flow button.settings{flex:0 0 auto;min-width:0;clip-path:none;border:1px solid var(--line);border-radius:6px;margin-left:8px;padding:.75rem 1rem}
+.flow button.side{flex:0 0 auto;min-width:170px;clip-path:none;border:1px solid var(--line);border-radius:6px;margin:0 0 0 16px;padding:.75rem 1.1rem}
+.flow button.side.alert{background:#fbe9e7;border-color:var(--red)}
+.flow button.side.alert .s{color:var(--red);font-weight:600}
+.flow button.side[aria-selected="true"].alert{background:var(--red);border-color:var(--red)}
+.flow button.side[aria-selected="true"].alert .s{color:#fff}
+
+/* Quittungen */
+.rc-banner{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;background:#fbe9e7;border:1px solid var(--red);color:var(--red);border-radius:8px;padding:.75rem 1rem;margin-bottom:.8rem;font-weight:600}
+.rc-banner span{margin-right:auto}
+.rc-meter{display:flex;align-items:center;gap:.7rem;font-size:13px;color:var(--muted);margin:-.2rem 0 .8rem}
+.rc-meter .bar{flex:0 1 260px;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.rc-meter .bar i{display:block;height:100%;background:var(--green)}
+table.rc{width:100%;border-collapse:collapse}
+table.rc th{font-size:12.5px;color:var(--muted);font-weight:600;text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--line);background:var(--petrol-soft)}
+table.rc td{padding:.6rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}
+table.rc tr.qh td{background:var(--gips);font-weight:700;color:var(--petrol);font-size:14px;padding:.5rem .8rem}
+table.rc tr.qh td .sub{font-weight:500}
+table.rc tr.qh.over td{color:var(--red)}
+table.rc tr.rrow{cursor:pointer}
+table.rc tr.rrow:hover td{background:color-mix(in srgb,var(--petrol-soft) 45%,transparent)}
+.rc-up{display:grid;gap:.7rem}
+.rc-up .item{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.8rem}
+.rc-up .head{display:flex;gap:.6rem;align-items:center;margin-bottom:.6rem;flex-wrap:wrap}
+.rc-up .head strong{margin-right:auto;word-break:break-all}
+.rc-up .grid{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+.st{font-size:12.5px;font-weight:600;padding:.1rem .45rem;border-radius:4px;border:1px solid currentColor;white-space:nowrap}
+.st.busy{color:var(--orange)} .st.ok{color:var(--green)} .st.err{color:var(--red)}
+.rc-view{display:grid;gap:1rem;align-items:start}
+@media (min-width:1000px){.rc-view{grid-template-columns:minmax(0,3fr) minmax(300px,2fr)}}
+.rc-pages{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.6rem;display:grid;gap:.6rem;min-height:200px}
+.rc-pages canvas{width:100%;height:auto;border:1px solid var(--line);background:#fff}
+.only-touch{display:none}
+@media (pointer:coarse){.only-touch{display:inline-block}}
+
 
 .toolbar{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:.8rem}
 .toolbar .hint{color:var(--muted);font-size:14px;margin-right:auto}
@@ -175,7 +209,19 @@ table.cat th{font-size:12.5px;color:var(--muted);font-weight:600}
   /* Status als 2er-Raster statt Pfeilen */
   .flow{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;overflow:visible}
   .flow button,.flow button:first-child{clip-path:none;margin:0;min-width:0;padding:.6rem .75rem;border:1px solid var(--line);border-radius:8px}
-  .flow button.settings{grid-column:1/-1;margin:0;text-align:center}
+  .flow button.settings,.flow button.side{margin:0;min-width:0;text-align:left}
+  .flow button.settings{display:flex;align-items:center;justify-content:center}
+  .rc-meter .bar{flex:1}
+  table.rc thead{display:none}
+  table.rc,table.rc tbody{display:block}
+  table.rc tr.qh{display:block;margin:.6rem 0 .4rem}
+  table.rc tr.qh td{display:block;background:none;padding:0 .2rem}
+  table.rc tr.rrow{display:grid;grid-template-columns:1fr auto;grid-template-areas:"name amt" "date kat" "acts acts";gap:.25rem .8rem;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.75rem .85rem;margin-bottom:.6rem}
+  table.rc tr.rrow td{padding:0;border:0}
+  table.rc tr.rrow:hover td{background:none}
+  .r-name{grid-area:name}.r-amt{grid-area:amt}.r-date{grid-area:date}.r-kat{grid-area:kat;text-align:right}.r-size{display:none}
+  .r-acts{grid-area:acts;display:flex;gap:.4rem;margin-top:.4rem}
+  .r-acts .btn{flex:1;margin:0!important;padding:.5rem .4rem}
   .flow .n{font-size:24px}
   .flow .s{font-size:11.5px}
   .toolbar .hint{flex-basis:100%;font-size:13.5px}
@@ -305,6 +351,7 @@ table.cat th{font-size:12.5px;color:var(--muted);font-weight:600}
       <button role="tab" data-tab="gesendet"><span class="n" id="cGes">0</span><span class="t">Gesendet</span><br><span class="s" id="sGes">offen</span></button>
       <button role="tab" data-tab="mahnung" class="mahn"><span class="n" id="cMahn">0</span><span class="t">Achtung Mahnung</span><br><span class="s" id="sMahn">über 30 Tage offen</span></button>
       <button role="tab" data-tab="bezahlt"><span class="n" id="cArc">0</span><span class="t">Archiv</span><br><span class="s" id="sArc">bezahlt</span></button>
+      <button role="tab" data-tab="quittungen" class="side" id="tabRc"><span class="n" id="cRc">0</span><span class="t">Quittungen</span><br><span class="s" id="sRc">Belege ablegen</span></button>
       <button role="tab" data-tab="settings" class="settings" aria-label="Einstellungen"><span class="t">Einstellungen</span></button>
     </nav>
     <div id="listView">
@@ -319,11 +366,24 @@ table.cat th{font-size:12.5px;color:var(--muted);font-weight:600}
       <div class="tablewrap" id="listWrap"></div>
     </div>
     <div id="settingsView" class="hidden"></div>
+    <div id="rcView" class="hidden">
+      <div id="rcBanner"></div>
+      <div class="toolbar">
+        <span class="hint" id="rcHint">PDF oder Foto hochladen. Die Datei wird automatisch verkleinert.</span>
+        <button class="btn" data-act="rcExport">Quartal exportieren</button>
+        <button class="btn only-touch" data-act="rcCamera">Foto aufnehmen</button>
+        <button class="btn primary" data-act="rcPick">Quittung hochladen</button>
+      </div>
+      <div class="rc-meter" id="rcMeter"></div>
+      <div class="tablewrap" id="rcWrap"></div>
+    </div>
   </main>
 </div>
 
 <div id="overlay" class="overlay hidden"></div>
 <input type="file" id="pdfInput" accept="application/pdf" class="hidden">
+<input type="file" id="rcInput" accept="application/pdf,image/*" multiple class="hidden">
+<input type="file" id="rcCam" accept="image/*" capture="environment" class="hidden">
 <input type="file" id="logoInput" accept="image/png,image/jpeg" class="hidden">
 
 <!-- ===================== Kernfunktionen (ohne Firebase) ===================== -->
@@ -518,7 +578,7 @@ function buildPdf(inv,S,logo){
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, onSnapshot, runTransaction, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, onSnapshot, runTransaction, serverTimestamp, writeBatch, getDocs, Bytes } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 /* ================================================================
    HIER DEINE FIREBASE-KONFIGURATION EINFÜGEN
@@ -641,6 +701,9 @@ function startApp(){
   unsub.push(onSnapshot(collection(db,'invoices'),qs=>{
     invoices=qs.docs.map(d=>({id:d.id,...d.data()})); render();
   },e=>{console.error(e); toast('Rechnungen konnten nicht geladen werden: '+e.code);}));
+  unsub.push(onSnapshot(collection(db,'receipts'),qs=>{
+    receipts=qs.docs.map(d=>({id:d.id,...d.data()})); render(); rcRemindOnce();
+  },e=>{console.error(e); if(e.code==='permission-denied') rcRulesMissing=true; render();}));
   if(isAdmin) unsub.push(onSnapshot(collection(db,'users'),qs=>{users=qs.docs.map(d=>({id:d.id,...d.data()})); if(tab==='settings')renderSettings();},e=>console.error(e)));
   render();
 }
@@ -659,9 +722,13 @@ function render(){
   $('#cMahn').textContent=mahn.length; $('#sMahn').textContent=mahn.length?`CHF ${fmt(sum(mahn))} überfällig`:`über ${+S.zahlungsfrist||30} Tage offen`; document.querySelector('.flow .mahn').classList.toggle('alert',mahn.length>0);
   $('#cNeu').textContent=neu.length; $('#cGes').textContent=ges.length; $('#cArc').textContent=arc.length;
   $('#sNeu').textContent=`CHF ${fmt(sum(neu))}`; $('#sGes').textContent=`CHF ${fmt(sum(ges))} offen`; $('#sArc').textContent=`CHF ${fmt(sum(arc))} bezahlt`;
-  document.querySelectorAll('.flow [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab&&!search)));
+  rcTabInfo();
+  document.querySelectorAll('.flow [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab&&(!search||tab==='quittungen'))));
   const inSettings=tab==='settings'&&!search;
-  show('#listView',!inSettings); show('#settingsView',inSettings);
+  const inRc=tab==='quittungen';
+  $('#search').placeholder=inRc?'Quittungen suchen: Lieferant, Betrag, Notiz, Datum':'Suchen: Kunde, Auftrags-Nr., Adresse, Rechnungs-Nr.';
+  show('#listView',!inSettings&&!inRc); show('#settingsView',inSettings); show('#rcView',inRc);
+  if(inRc){renderReceipts();return;}
   if(inSettings){renderSettings();return;}
   renderList();
 }
@@ -882,9 +949,9 @@ $('#overlay').addEventListener('input',e=>{
   if(t.dataset.pi!=null&&draft){ const p=draft.positionen[+t.dataset.pi]; let v=t.value; if(t.type==='number')v=v===''?0:+v; p[t.dataset.pf]=v; dirty=true; renderTotals(); }
   if(t.dataset.ii!=null){ importRows[+t.dataset.ii][t.dataset.if]=t.type==='checkbox'?t.checked:t.value; if(t.type==='checkbox'||t.dataset.if==='anzahl')updImportBtn(); }
 });
-$('#overlay').addEventListener('click',e=>{ if(e.target.id==='overlay') (draft?closeEditor():closeImport()); });
+$('#overlay').addEventListener('click',e=>{ if(e.target.id==='overlay') (draft?closeEditor():closeAnyOverlay()); });
 // (closeImport schliesst auch den Jahresabschluss-Dialog)
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('#overlay').classList.contains('hidden')) (draft?closeEditor():closeImport()); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('#overlay').classList.contains('hidden')) (draft?closeEditor():closeAnyOverlay()); });
 
 /* ---------- Import ---------- */
 $('#pdfInput').addEventListener('change',async e=>{
@@ -1008,11 +1075,270 @@ $('#logoInput').addEventListener('change',e=>{
   img.src=URL.createObjectURL(f);
 });
 
+/* ===================== Quittungen ===================== */
+const RC_CHUNK=900*1024;                 // Teilgrösse pro Firestore-Dokument (max. 1 MB)
+const RC_FREE=1024*1024*1024;            // Gratis-Kontingent Firestore: 1 GB
+const RC_TARGET=1.2*1024*1024;           // Zielgrösse pro Quittung nach Verkleinerung
+const RC_KAT=['Material','Werkzeug','Fahrzeug / Benzin','Verpflegung','Büro / Telefon','Versicherung / Gebühren','Diverses'];
+const MONTHS=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+let receipts=[], rcUploads=[], rcView=null, rcExportList=[], rcRulesMissing=false, rcReminded=false;
+
+const quarterOf=iso=>{const m=String(iso||'').match(/^(\d{4})-(\d{2})/); const d=m?[+m[1],+m[2]]:[new Date().getFullYear(),new Date().getMonth()+1]; return `${d[0]}-Q${Math.floor((d[1]-1)/3)+1}`;};
+const qName=q=>{const [y,n]=q.split('-Q'); return `Q${n} ${y}`;};
+const qMonths=q=>{const n=+q.split('-Q')[1]; return `${MONTHS[(n-1)*3]}–${MONTHS[(n-1)*3+2]}`;};
+const curQ=()=>quarterOf(todayIso());
+const overdueQs=()=>[...new Set(receipts.map(r=>quarterOf(r.datum)))].filter(q=>q<curQ()).sort();
+const nQ=n=>`${n} Quittung${n===1?'':'en'}`;
+const fmtSize=b=>b>=1048576?`${(b/1048576).toFixed(1)} MB`:`${Math.max(1,Math.round(b/1024))} KB`;
+const rcUsed=()=>receipts.reduce((a,r)=>a+(+r.size||0),0);
+const safeName=s=>String(s||'').replace(/[\\/:*?"<>|#&']+/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
+
+function rcTabInfo(){
+  const od=overdueQs(), n=receipts.length;
+  $('#cRc').textContent=n;
+  $('#sRc').textContent=od.length?`${qName(od[0])} exportieren!`:(n?`${fmtSize(rcUsed())} belegt`:'Belege ablegen');
+  $('#tabRc').classList.toggle('alert',od.length>0);
+}
+function rcRemindOnce(){
+  if(rcReminded||!receipts.length)return; const od=overdueQs(); if(!od.length)return;
+  rcReminded=true; toast(`Quittungen ${qName(od[0])}: Quartal ist abgeschlossen. Bitte exportieren und löschen.`);
+}
+
+function renderReceipts(){
+  const od=overdueQs();
+  if(rcRulesMissing){
+    $('#rcBanner').innerHTML=`<div class="rc-banner"><span>Quittungen sind noch gesperrt. In Firebase → Firestore → Regeln die neuen Regeln einfügen und veröffentlichen.</span></div>`;
+  } else if(od.length){
+    const cnt=receipts.filter(r=>quarterOf(r.datum)===od[0]).length;
+    $('#rcBanner').innerHTML=`<div class="rc-banner"><span>${qName(od[0])} (${qMonths(od[0])}) ist abgeschlossen: ${nQ(cnt)} exportieren und danach aus dem Tool löschen.</span><button class="btn small primary" data-act="rcExport" data-q="${od[0]}">Jetzt exportieren</button></div>`;
+  } else $('#rcBanner').innerHTML='';
+  const used=rcUsed(), pct=Math.min(100,used/RC_FREE*100);
+  $('#rcMeter').innerHTML=`<span>Speicher</span><div class="bar"><i style="width:${Math.max(pct,used?1:0).toFixed(1)}%;${pct>80?'background:var(--red)':''}"></i></div><span>${fmtSize(used)} von 1 GB</span>`;
+  let list=receipts.slice();
+  if(search){ const q=search.toLowerCase(); list=list.filter(r=>[r.lieferant,r.notiz,r.kategorie,isoToCh(r.datum),r.datum,r.betrag!=null&&r.betrag!==''?fmt(r.betrag):'',r.name].join(' ').toLowerCase().includes(q)); }
+  $('#rcHint').textContent=search?`${list.length} Treffer für «${search}»`:'PDF oder Foto hochladen. Die Datei wird automatisch verkleinert. Alle 3 Monate exportieren und löschen.';
+  if(!list.length){
+    $('#rcWrap').innerHTML=search?`<div class="empty"><strong>Nichts gefunden</strong>Andere Schreibweise versuchen.</div>`
+      :`<div class="empty"><strong>Noch keine Quittungen</strong>Mit «Quittung hochladen» ein PDF oder Foto ablegen. Auf dem Handy kannst du die Quittung direkt fotografieren.</div>`;
+    return;
+  }
+  list.sort((a,b)=>String(b.datum).localeCompare(String(a.datum))||String(b.lieferant).localeCompare(String(a.lieferant)));
+  const groups=new Map(); list.forEach(r=>{const q=quarterOf(r.datum); if(!groups.has(q))groups.set(q,[]); groups.get(q).push(r);});
+  let rows='';
+  for(const [q,arr] of groups){
+    const sum=arr.reduce((a,r)=>a+(+r.betrag||0),0), over=q<curQ();
+    rows+=`<tr class="qh ${over?'over':''}"><td colspan="6">${qName(q)} <span class="sub">· ${qMonths(q)} · ${nQ(arr.length)} · CHF ${fmt(sum)}${over?' · bitte exportieren':''}</span></td></tr>`;
+    rows+=arr.map(r=>`<tr class="rrow" data-rc="${r.id}">
+      <td class="r-date">${esc(isoToCh(r.datum))}</td>
+      <td class="r-name"><strong>${esc(r.lieferant||'—')}</strong>${r.notiz?`<div class="sub">${esc(r.notiz)}</div>`:''}</td>
+      <td class="r-kat"><span class="sub">${esc(r.kategorie||'')}</span></td>
+      <td class="num r-amt"><strong>${r.betrag!=null&&r.betrag!==''?fmt(r.betrag):'–'}</strong></td>
+      <td class="num r-size"><span class="sub">${fmtSize(+r.size||0)}</span></td>
+      <td class="acts r-acts"><button class="btn small" data-act="rcDownload" data-id="${r.id}">Herunterladen</button><button class="btn small warn" data-act="rcDel" data-id="${r.id}">Löschen</button></td></tr>`).join('');
+  }
+  $('#rcWrap').innerHTML=`<table class="rc"><thead><tr><th>Datum</th><th>Lieferant / Bezeichnung</th><th>Kategorie</th><th class="num">Betrag CHF</th><th class="num">Grösse</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+/* --- Verkleinern: jede Seite als JPEG neu in ein PDF packen --- */
+function loadImage(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file); const im=new Image(); im.onload=()=>{URL.revokeObjectURL(u);res(im);}; im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Bildformat wird nicht unterstützt. Bitte als JPG, PNG oder PDF hochladen.'));}; im.src=u;});}
+function toCanvas(src,w,h,maxSide){const sc=Math.min(1,maxSide/Math.max(w,h)); const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w*sc)); c.height=Math.max(1,Math.round(h*sc)); const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(src,0,0,c.width,c.height); return c;}
+async function jpegBytes(c,q){const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q)); return new Uint8Array(await b.arrayBuffer());}
+async function canvasesToPdf(cs,q){
+  const {jsPDF}=window.jspdf; let d=null;
+  for(const c of cs){
+    const pw=210, ph=Math.round(210*c.height/c.width*100)/100, o=pw>ph?'l':'p';
+    if(!d) d=new jsPDF({unit:'mm',format:[pw,ph],orientation:o,compress:true}); else d.addPage([pw,ph],o);
+    d.addImage(await jpegBytes(c,q),'JPEG',0,0,pw,ph,undefined,'NONE');
+  }
+  return new Uint8Array(d.output('arraybuffer'));
+}
+async function compressReceipt(file,step){
+  const isPdf=file.type==='application/pdf'||/\.pdf$/i.test(file.name);
+  const orig=new Uint8Array(await file.arrayBuffer());
+  let cs=[];
+  if(isPdf){
+    const pdf=await pdfjsLib.getDocument({data:orig.slice()}).promise;
+    if(pdf.numPages>40){pdf.destroy(); throw new Error('Zu viele Seiten (max. 40).');}
+    for(let p=1;p<=pdf.numPages;p++){
+      step(`Seite ${p} von ${pdf.numPages} …`);
+      const pg=await pdf.getPage(p); const v1=pg.getViewport({scale:1}); const vp=pg.getViewport({scale:Math.min(3,1800/Math.max(v1.width,v1.height))});
+      const c=document.createElement('canvas'); c.width=Math.round(vp.width); c.height=Math.round(vp.height);
+      const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height);
+      await pg.render({canvasContext:x,viewport:vp}).promise; pg.cleanup(); cs.push(c);
+    }
+    pdf.destroy();
+  } else {
+    step('Bild wird gelesen …'); const im=await loadImage(file); cs=[toCanvas(im,im.naturalWidth,im.naturalHeight,2000)];
+  }
+  step('Wird verkleinert …');
+  let q=0.62, out=await canvasesToPdf(cs,q);
+  while(out.length>RC_TARGET*Math.max(1,cs.length/3)&&q>0.3){ q-=0.12; out=await canvasesToPdf(cs,q); }
+  if(isPdf&&orig.length<=out.length) out=orig;           // Original ist schon kleiner
+  if(out.length>8*1024*1024) throw new Error('Datei ist auch verkleinert noch zu gross (über 8 MB).');
+  return {bytes:out,origSize:orig.length,pages:cs.length};
+}
+
+/* --- Speichern in Teilen (Firestore-Dokumente max. 1 MB) --- */
+async function saveReceipt(meta,bytes){
+  const ref=doc(collection(db,'receipts')); const n=Math.ceil(bytes.length/RC_CHUNK);
+  for(let i=0;i<n;i+=4){
+    const b=writeBatch(db);
+    for(let k=i;k<Math.min(n,i+4);k++) b.set(doc(db,'receipts',ref.id,'chunks',String(k)),{i:k,d:Bytes.fromUint8Array(bytes.subarray(k*RC_CHUNK,(k+1)*RC_CHUNK))});
+    await b.commit();
+  }
+  await setDoc(ref,{...meta,size:bytes.length,chunks:n,createdAt:serverTimestamp(),createdBy:user.email});
+  return ref.id;
+}
+async function loadReceiptBytes(r){
+  const qs=await getDocs(collection(db,'receipts',r.id,'chunks'));
+  const parts=qs.docs.map(d=>d.data()).sort((a,b)=>a.i-b.i).map(x=>x.d.toUint8Array());
+  if(!parts.length) throw new Error('Datei nicht gefunden.');
+  const out=new Uint8Array(parts.reduce((a,p)=>a+p.length,0)); let o=0; parts.forEach(p=>{out.set(p,o);o+=p.length;});
+  return out;
+}
+async function deleteReceipts(list){
+  const ops=[]; list.forEach(r=>{ for(let k=0;k<(+r.chunks||1);k++) ops.push(doc(db,'receipts',r.id,'chunks',String(k))); ops.push(doc(db,'receipts',r.id)); });
+  for(let i=0;i<ops.length;i+=450){ const b=writeBatch(db); ops.slice(i,i+450).forEach(d=>b.delete(d)); await b.commit(); }
+}
+const rcFileName=(r,used)=>{let n=`${r.datum||'ohne-Datum'} - ${safeName(r.lieferant)||'Quittung'}${r.betrag!=null&&r.betrag!==''?` - ${fmt(r.betrag,"'")} CHF`:''}.pdf`; while(used&&used.has(n))n=n.replace(/\.pdf$/,'_.pdf'); used&&used.add(n); return n;};
+function saveBlob(bytes,name){const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'})); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);}
+
+/* --- Hochladen --- */
+function rcAddFiles(files){
+  files=[...files].slice(0,20); if(!files.length)return;
+  const base=Date.now();
+  files.forEach((f,i)=>rcUploads.push({id:'u'+base+i,file:f,status:'wait',msg:'Wartet …',bytes:null,
+    meta:{datum:todayIso(),lieferant:f.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').slice(0,60),betrag:'',kategorie:'Material',notiz:''}}));
+  renderUpload(); rcProcess();
+}
+async function rcProcess(){
+  for(const u of rcUploads){
+    if(u.status!=='wait')continue;
+    u.status='busy'; updUp(u);
+    try{ const r=await compressReceipt(u.file,m=>{u.msg=m;updUp(u);}); u.bytes=r.bytes; u.status='ok'; u.msg=`${fmtSize(r.origSize)} → ${fmtSize(r.bytes.length)}${r.pages>1?` · ${r.pages} Seiten`:''}`; }
+    catch(e){ console.error(e); u.status='err'; u.msg=e.message||'Datei konnte nicht gelesen werden.'; }
+    updUp(u);
+  }
+}
+function updUp(u){
+  const el=$('#st_'+u.id); if(el){el.className='st '+(u.status==='busy'||u.status==='wait'?'busy':u.status); el.textContent=u.msg;}
+  const btn=$('#rcSaveBtn'); if(btn){const ok=rcUploads.filter(x=>x.status==='ok').length, busy=rcUploads.some(x=>x.status==='busy'||x.status==='wait'); btn.disabled=busy||!ok; btn.textContent=busy?'Wird verkleinert …':`${ok} Quittung${ok===1?'':'en'} speichern`;}
+}
+function renderUpload(){
+  const katOpts=v=>RC_KAT.map(k=>`<option ${k===v?'selected':''}>${esc(k)}</option>`).join('');
+  $('#overlay').innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Quittungen erfassen" style="max-width:900px">
+    <div class="sheet-head"><h2>Quittungen erfassen</h2><button class="btn" data-act="rcAddMore">Weitere Datei</button><button class="btn" data-act="rcCancel">Abbrechen</button><button class="btn primary" data-act="rcSave" id="rcSaveBtn" disabled>Wird verkleinert …</button></div>
+    <div class="sheet-body"><div class="rc-up">${rcUploads.map(u=>`<div class="item">
+      <div class="head"><strong>${esc(u.file.name)}</strong><span class="st busy" id="st_${u.id}">${esc(u.msg)}</span><button class="btn small warn" data-act="rcUpDel" data-uid="${u.id}">Entfernen</button></div>
+      <div class="grid">
+        <label>Datum der Quittung<input type="date" data-ru="${u.id}" data-rf="datum" value="${esc(u.meta.datum)}"></label>
+        <label>Lieferant / Bezeichnung<input data-ru="${u.id}" data-rf="lieferant" value="${esc(u.meta.lieferant)}"></label>
+        <label>Betrag CHF<input type="number" step="0.05" inputmode="decimal" data-ru="${u.id}" data-rf="betrag" value="${esc(u.meta.betrag)}"></label>
+        <label>Kategorie<select data-ru="${u.id}" data-rf="kategorie">${katOpts(u.meta.kategorie)}</select></label>
+        <label style="grid-column:1/-1">Notiz (optional)<input data-ru="${u.id}" data-rf="notiz" value="${esc(u.meta.notiz)}" placeholder="z. B. Baustelle Reinach, Schrauben und Profile"></label>
+      </div></div>`).join('')}</div></div></div>`;
+  show('#overlay'); rcUploads.forEach(updUp);
+}
+$('#overlay').addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.ru){ const u=rcUploads.find(x=>x.id===t.dataset.ru); if(u)u.meta[t.dataset.rf]=t.value; }
+  if(t.dataset.rv&&rcView){ rcView.meta[t.dataset.rv]=t.value; rcView.dirty=true; }
+});
+$('#overlay').addEventListener('change',e=>{ const t=e.target; if(t.tagName==='SELECT'){ if(t.dataset.ru){const u=rcUploads.find(x=>x.id===t.dataset.ru); if(u)u.meta[t.dataset.rf]=t.value;} if(t.dataset.rv&&rcView){rcView.meta[t.dataset.rv]=t.value; rcView.dirty=true;} } });
+['#rcInput','#rcCam'].forEach(sel=>$(sel).addEventListener('change',e=>{ const f=[...e.target.files]; e.target.value=''; rcAddFiles(f); }));
+async function rcSaveAll(){
+  const ok=rcUploads.filter(u=>u.status==='ok'); const btn=$('#rcSaveBtn'); btn.disabled=true; let k=0;
+  for(const u of ok){
+    const m=u.meta; const betrag=m.betrag===''||m.betrag==null?null:round2(+m.betrag);
+    try{ await saveReceipt({datum:m.datum||todayIso(),lieferant:String(m.lieferant||'').trim(),betrag,kategorie:m.kategorie||'',notiz:String(m.notiz||'').trim(),name:u.file.name,origSize:u.file.size},u.bytes); k++; btn.textContent=`${k} / ${ok.length} gespeichert …`; }
+    catch(e){ console.error(e); toast(e.code==='permission-denied'?'Keine Berechtigung: Firestore-Regeln für Quittungen fehlen.':'Fehler beim Speichern: '+(e.code||e.message)); break; }
+  }
+  rcUploads=[]; closeImport(); if(k){ tab='quittungen'; render(); toast(`${k} Quittung${k===1?'':'en'} gespeichert`); }
+}
+function closeAnyOverlay(){
+  if(rcUploads.some(u=>u.status==='ok')&&!confirm('Quittungen sind noch nicht gespeichert. Verwerfen?'))return;
+  if(rcView&&rcView.dirty&&!confirm('Änderungen verwerfen?'))return;
+  rcUploads=[]; rcView=null; rcExportList=[]; closeImport();
+}
+
+/* --- Ansehen / bearbeiten --- */
+async function openReceipt(r){
+  rcView={id:r.id,meta:{datum:r.datum||'',lieferant:r.lieferant||'',betrag:r.betrag??'',kategorie:r.kategorie||'Diverses',notiz:r.notiz||''},bytes:null,dirty:false};
+  const katOpts=RC_KAT.map(k=>`<option ${k===rcView.meta.kategorie?'selected':''}>${esc(k)}</option>`).join('');
+  $('#overlay').innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Quittung">
+    <div class="sheet-head"><h2>${esc(r.lieferant||'Quittung')}</h2><button class="btn" data-act="rcClose">Schliessen</button><button class="btn" data-act="rcViewDl">Herunterladen</button><button class="btn primary" data-act="rcViewSave">Speichern</button><button class="btn warn" data-act="rcDel" data-id="${r.id}">Löschen</button></div>
+    <div class="sheet-body"><div class="rc-view">
+      <div class="rc-pages" id="rcPages"><span class="sub">Quittung wird geladen …</span></div>
+      <div class="card"><h3>Angaben</h3><div class="grid">
+        <label>Datum der Quittung<input type="date" data-rv="datum" value="${esc(rcView.meta.datum)}"></label>
+        <label>Betrag CHF<input type="number" step="0.05" inputmode="decimal" data-rv="betrag" value="${esc(rcView.meta.betrag)}"></label>
+        <label style="grid-column:1/-1">Lieferant / Bezeichnung<input data-rv="lieferant" value="${esc(rcView.meta.lieferant)}"></label>
+        <label style="grid-column:1/-1">Kategorie<select data-rv="kategorie">${katOpts}</select></label>
+        <label style="grid-column:1/-1">Notiz<textarea data-rv="notiz" rows="3">${esc(rcView.meta.notiz)}</textarea></label>
+      </div>
+      <p class="sub" style="margin:.8rem 0 0">Gespeichert: ${fmtSize(+r.size||0)}${r.origSize?` (Original ${fmtSize(r.origSize)})`:''}${r.createdBy?` · von ${esc(r.createdBy)}`:''}</p></div>
+    </div></div></div>`;
+  show('#overlay');
+  try{
+    const bytes=await loadReceiptBytes(r); if(!rcView||rcView.id!==r.id)return; rcView.bytes=bytes;
+    const pdf=await pdfjsLib.getDocument({data:bytes.slice()}).promise; const box=$('#rcPages'); if(!box)return; box.innerHTML='';
+    for(let p=1;p<=Math.min(pdf.numPages,10);p++){ const pg=await pdf.getPage(p); const v1=pg.getViewport({scale:1}); const vp=pg.getViewport({scale:Math.min(2,1100/v1.width)}); const c=document.createElement('canvas'); c.width=vp.width; c.height=vp.height; await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise; box.appendChild(c); }
+    if(pdf.numPages>10){const s=document.createElement('div'); s.className='sub'; s.textContent=`Weitere ${pdf.numPages-10} Seiten im Download.`; box.appendChild(s);}
+    pdf.destroy();
+  }catch(e){ console.error(e); const box=$('#rcPages'); if(box) box.innerHTML=`<span class="warnline">Vorschau nicht möglich: ${esc(e.message||e.code)}</span>`; }
+}
+
+/* --- Quartal exportieren und löschen --- */
+function openRcExport(preQ){
+  const qs=[...new Set(receipts.map(r=>quarterOf(r.datum)))].sort().reverse();
+  if(!qs.length){toast('Keine Quittungen zum Exportieren.');return;}
+  const def=preQ||overdueQs()[0]||qs[0];
+  $('#overlay').innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Quittungen exportieren" style="max-width:640px">
+    <div class="sheet-head"><h2>Quittungen exportieren</h2><button class="btn" data-act="rcClose">Schliessen</button></div>
+    <div class="sheet-body">
+      <div class="card"><h3>1. Exportieren</h3>
+        <p style="margin-top:0">Alle Quittungen des Quartals kommen als PDF in einen Ordner (ZIP-Datei), dazu eine Übersichtsliste für Excel mit allen Beträgen.</p>
+        <label>Quartal<select id="rcQ">${qs.map(q=>`<option value="${q}" ${q===def?'selected':''}>${qName(q)} · ${qMonths(q)} (${receipts.filter(r=>quarterOf(r.datum)===q).length})${q<curQ()?' · abgeschlossen':' · läuft noch'}</option>`).join('')}<option value="ALL">Alle Quittungen (${receipts.length})</option></select></label>
+        <button class="btn primary" data-act="rcDoExport" style="margin-top:.9rem">ZIP herunterladen</button>
+        <div class="msg" id="rcMsg" style="margin-top:.5rem"></div>
+      </div>
+      <div class="card hidden" id="rcStep2"><h3>2. Aus dem Tool löschen</h3>
+        <p style="margin-top:0">Prüfe zuerst, ob die ZIP-Datei im Download-Ordner liegt und sich öffnen lässt. Erst dann löschen. So wird der Speicher wieder frei.</p>
+        <button class="btn warn" data-act="rcDoDelete" id="rcDelBtn">Exportierte Quittungen löschen</button>
+      </div>
+    </div></div>`;
+  show('#overlay');
+}
+async function rcDoExport(){
+  const q=$('#rcQ').value; const list=receipts.filter(r=>q==='ALL'||quarterOf(r.datum)===q).sort((a,b)=>String(a.datum).localeCompare(String(b.datum)));
+  if(!list.length){$('#rcMsg').textContent='Keine Quittungen in diesem Quartal.';return;}
+  if(typeof JSZip==='undefined'){$('#rcMsg').textContent='ZIP-Funktion konnte nicht geladen werden. Seite neu laden.';return;}
+  const label=q==='ALL'?'alle':qName(q).replace(' ','_'); const folder=`5B Quittungen ${q==='ALL'?'alle':qName(q)}`;
+  const zip=new JSZip(), dir=zip.folder(folder), used=new Set();
+  const rows=[['Datum','Lieferant / Bezeichnung','Kategorie','Betrag CHF','Notiz','Datei','Erfasst von']]; let sum=0;
+  for(let k=0;k<list.length;k++){
+    const r=list[k]; $('#rcMsg').style.color='var(--muted)'; $('#rcMsg').textContent=`Quittung ${k+1} von ${list.length} wird geladen …`;
+    let bytes; try{ bytes=await loadReceiptBytes(r); }catch(e){ $('#rcMsg').style.color=''; $('#rcMsg').textContent=`Fehler bei «${r.lieferant}»: ${e.message||e.code}. Nichts gelöscht.`; return; }
+    const name=rcFileName(r,used); dir.file(name,bytes);
+    sum+=+r.betrag||0; rows.push([isoToCh(r.datum),r.lieferant,r.kategorie,r.betrag!=null&&r.betrag!==''?(+r.betrag).toFixed(2):'',r.notiz,name,r.createdBy]);
+  }
+  rows.push(['TOTAL','','',round2(sum).toFixed(2),'','','']);
+  dir.file(`Übersicht ${q==='ALL'?'alle':qName(q)}.csv`,'\ufeff'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n'));
+  $('#rcMsg').textContent='ZIP wird erstellt …';
+  const blob=await zip.generateAsync({type:'blob'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`${folder}.zip`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  rcExportList=list;
+  $('#rcMsg').style.color='var(--green)'; $('#rcMsg').textContent=`${nQ(list.length)} exportiert · Total CHF ${fmt(sum)} · ${fmtSize(list.reduce((a,r)=>a+(+r.size||0),0))} werden frei`;
+  $('#rcDelBtn').textContent=`${list.length===1?'1 exportierte Quittung':list.length+' exportierte Quittungen'} jetzt löschen`; show('#rcStep2');
+}
+
 /* ---------- Klick-Aktionen ---------- */
 document.addEventListener('click',async e=>{
   const tabBtn=e.target.closest('[data-tab]');
   if(tabBtn){ tab=tabBtn.dataset.tab; search=''; $('#search').value=''; render(); return; }
   const actEl=e.target.closest('[data-act]');
+  const rcRow=!actEl&&e.target.closest('[data-rc]');
+  if(rcRow){ const r=receipts.find(x=>x.id===rcRow.dataset.rc); if(r)openReceipt(r); return; }
   const row=!actEl&&e.target.closest('[data-open]');
   if(row){const inv=invoices.find(i=>i.id===row.dataset.open); if(inv)openEditor(inv); return;}
   if(!actEl)return;
@@ -1035,6 +1361,22 @@ document.addEventListener('click',async e=>{
         break; }
       case 'deleteShown': { const lbl={neu:'Neu',gesendet:'Gesendet',mahnung:'Achtung Mahnung',bezahlt:'Archiv'}; await deleteMany(shownList.slice(), search?`Suche «${search}»`:lbl[tab]); break; }
       case 'yearEnd': openYearEnd(); break;
+      // Quittungen
+      case 'rcPick': $('#rcInput').click(); break;
+      case 'rcCamera': $('#rcCam').click(); break;
+      case 'rcAddMore': $('#rcInput').click(); break;
+      case 'rcUpDel': rcUploads=rcUploads.filter(u=>u.id!==actEl.dataset.uid); if(rcUploads.length)renderUpload(); else closeImport(); break;
+      case 'rcCancel': closeAnyOverlay(); break;
+      case 'rcSave': await rcSaveAll(); break;
+      case 'rcClose': closeAnyOverlay(); break;
+      case 'rcDownload': { const r=receipts.find(x=>x.id===id); toast('Quittung wird geladen …'); const b=await loadReceiptBytes(r); saveBlob(b,rcFileName(r)); break; }
+      case 'rcViewDl': { const r=receipts.find(x=>x.id===rcView.id); if(!rcView.bytes){toast('Quittung wird noch geladen …');break;} saveBlob(rcView.bytes,rcFileName(r)); break; }
+      case 'rcViewSave': { const m=rcView.meta; await updateDoc(doc(db,'receipts',rcView.id),{datum:m.datum||todayIso(),lieferant:String(m.lieferant||'').trim(),betrag:m.betrag===''||m.betrag==null?null:round2(+m.betrag),kategorie:m.kategorie||'',notiz:String(m.notiz||'').trim()}); rcView.dirty=false; toast('Quittung gespeichert'); break; }
+      case 'rcDel': { const r=receipts.find(x=>x.id===id); if(!r)break; if(!confirm(`Quittung «${r.lieferant||'Quittung'}» vom ${isoToCh(r.datum)} endgültig löschen?`))break; await deleteReceipts([r]); if(rcView&&rcView.id===id){rcView=null; closeImport();} toast('Quittung gelöscht'); break; }
+      case 'rcExport': openRcExport(actEl.dataset.q); break;
+      case 'rcDoExport': actEl.disabled=true; try{ await rcDoExport(); } finally{ actEl.disabled=false; } break;
+      case 'rcDoDelete': { if(!rcExportList.length)break; if(!confirm(`${rcExportList.length} exportierte Quittungen endgültig aus dem Tool löschen?\n\nNur bestätigen, wenn die ZIP-Datei gespeichert ist.`))break;
+        const n=rcExportList.length; await deleteReceipts(rcExportList); rcExportList=[]; closeImport(); toast(`${nQ(n)} gelöscht. Speicher ist wieder frei.`); break; }
       case 'closeYE': yearEndList=[]; show('#overlay',false); $('#overlay').innerHTML=''; break;
       case 'yeExport': actEl.disabled=true; try{ await yearEndExport(); } finally{ actEl.disabled=false; } break;
       case 'yeDelete': { if(!yearEndList.length)break;
