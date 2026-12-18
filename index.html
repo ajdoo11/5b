@@ -195,6 +195,14 @@ table.cat th{font-size:12.5px;color:var(--muted);font-weight:600}
 .check{display:flex;gap:.5rem;align-items:center;color:var(--text);font-size:14px;margin-top:.4rem}
 .check input{width:18px;height:18px}
 
+.code-back{position:fixed;inset:0;z-index:200;background:rgba(10,25,36,.55);display:grid;place-items:center;padding:1rem}
+.code-box{background:var(--panel);border-radius:10px;padding:1.3rem;width:min(380px,100%);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.code-box h3{font-size:21px;color:var(--red);margin-bottom:.4rem}
+.code-box p{margin:.2rem 0 .9rem;white-space:pre-line;color:var(--text)}
+.code-box input{font-size:26px!important;letter-spacing:.5em;text-align:center;padding:.5rem;font-variant-numeric:tabular-nums}
+.code-box .row{display:flex;gap:.6rem;margin-top:.9rem}
+.code-box .row .btn{flex:1;padding:.65rem}
+.code-box .err{color:var(--red);font-weight:600;min-height:1.3em;margin-top:.4rem;font-size:14px}
 .toast{position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text);color:var(--panel);padding:.65rem 1.1rem;border-radius:6px;z-index:90;font-weight:600;max-width:92vw}
 .setup{max-width:720px;margin:3rem auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1.6rem}
 .setup code{background:var(--petrol-soft);padding:.1rem .3rem;border-radius:3px}
@@ -826,12 +834,37 @@ async function yearEndExport(){
   $('#yeDelBtn').textContent=`${sorted.length} exportierte Rechnungen jetzt löschen`; show('#yeStep2');
 }
 
+/* ---------- Freigabe-Code vor jedem Löschen ---------- */
+const DEL_HASH='bb650f4e';   // Code ist nicht im Klartext gespeichert
+function delHash(c){let h=0x811c9dc5; for(const ch of '5b-del:'+String(c).trim()){h^=ch.charCodeAt(0); h=Math.imul(h,0x01000193)>>>0;} return h.toString(16);}
+function askDeleteCode(text){
+  return new Promise(resolve=>{
+    let tries=0;
+    const back=document.createElement('div'); back.className='code-back';
+    back.innerHTML=`<form class="code-box" role="alertdialog" aria-modal="true" aria-label="Löschen freigeben">
+      <h3>Löschen freigeben</h3><p></p>
+      <label>Freigabe-Code<input type="password" inputmode="numeric" autocomplete="off" maxlength="8" required></label>
+      <div class="err"></div>
+      <div class="row"><button type="button" class="btn" data-x="cancel">Abbrechen</button><button type="submit" class="btn primary" style="background:var(--red);border-color:var(--red)">Löschen</button></div></form>`;
+    back.querySelector('p').textContent=text;
+    const inp=back.querySelector('input'), err=back.querySelector('.err');
+    const done=v=>{document.removeEventListener('keydown',esc,true); back.remove(); resolve(v);};
+    const esc=e=>{if(e.key==='Escape'){e.stopPropagation(); e.preventDefault(); done(false);}};
+    document.addEventListener('keydown',esc,true);
+    back.addEventListener('click',e=>{ if(e.target===back||e.target.dataset.x==='cancel'){e.stopPropagation(); done(false);} else e.stopPropagation(); });
+    back.querySelector('form').addEventListener('submit',e=>{ e.preventDefault(); e.stopPropagation();
+      if(delHash(inp.value)===DEL_HASH){ done(true); return; }
+      tries++; inp.value=''; inp.focus();
+      if(tries>=5){ toast('Zu viele falsche Eingaben. Nichts gelöscht.'); done(false); return; }
+      err.textContent=`Falscher Code. Nichts gelöscht. (${tries} von 5 Versuchen)`; });
+    document.body.appendChild(back); setTimeout(()=>inp.focus(),30);
+  });
+}
+
 /* ---------- Mehrere Rechnungen löschen ---------- */
 async function deleteMany(list,label){
   if(!list.length)return;
-  const word=prompt(`${list.length} Rechnungen (${label}) endgültig löschen?\n\nDas kann nicht rückgängig gemacht werden.\nZum Bestätigen LÖSCHEN eintippen:`);
-  if(word===null)return;
-  if(word.trim().toUpperCase()!=='LÖSCHEN'&&word.trim().toUpperCase()!=='LOESCHEN'){toast('Nicht gelöscht: Bestätigung falsch eingegeben.');return;}
+  if(!await askDeleteCode(`${list.length} Rechnungen (${label}) endgültig löschen?\nDas kann nicht rückgängig gemacht werden.`))return;
   let done=0;
   for(let i=0;i<list.length;i+=400){
     const b=writeBatch(db); list.slice(i,i+400).forEach(inv=>b.delete(doc(db,'invoices',inv.id))); await b.commit(); done+=Math.min(400,list.length-i);
@@ -1365,28 +1398,28 @@ document.addEventListener('click',async e=>{
       case 'rcPick': $('#rcInput').click(); break;
       case 'rcCamera': $('#rcCam').click(); break;
       case 'rcAddMore': $('#rcInput').click(); break;
-      case 'rcUpDel': rcUploads=rcUploads.filter(u=>u.id!==actEl.dataset.uid); if(rcUploads.length)renderUpload(); else closeImport(); break;
+      case 'rcUpDel': if(!await askDeleteCode('Diese Datei aus dem Upload entfernen?'))break; rcUploads=rcUploads.filter(u=>u.id!==actEl.dataset.uid); if(rcUploads.length)renderUpload(); else closeImport(); break;
       case 'rcCancel': closeAnyOverlay(); break;
       case 'rcSave': await rcSaveAll(); break;
       case 'rcClose': closeAnyOverlay(); break;
       case 'rcDownload': { const r=receipts.find(x=>x.id===id); toast('Quittung wird geladen …'); const b=await loadReceiptBytes(r); saveBlob(b,rcFileName(r)); break; }
       case 'rcViewDl': { const r=receipts.find(x=>x.id===rcView.id); if(!rcView.bytes){toast('Quittung wird noch geladen …');break;} saveBlob(rcView.bytes,rcFileName(r)); break; }
       case 'rcViewSave': { const m=rcView.meta; await updateDoc(doc(db,'receipts',rcView.id),{datum:m.datum||todayIso(),lieferant:String(m.lieferant||'').trim(),betrag:m.betrag===''||m.betrag==null?null:round2(+m.betrag),kategorie:m.kategorie||'',notiz:String(m.notiz||'').trim()}); rcView.dirty=false; toast('Quittung gespeichert'); break; }
-      case 'rcDel': { const r=receipts.find(x=>x.id===id); if(!r)break; if(!confirm(`Quittung «${r.lieferant||'Quittung'}» vom ${isoToCh(r.datum)} endgültig löschen?`))break; await deleteReceipts([r]); if(rcView&&rcView.id===id){rcView=null; closeImport();} toast('Quittung gelöscht'); break; }
+      case 'rcDel': { const r=receipts.find(x=>x.id===id); if(!r)break; if(!await askDeleteCode(`Quittung «${r.lieferant||'Quittung'}» vom ${isoToCh(r.datum)} endgültig löschen?`))break; await deleteReceipts([r]); if(rcView&&rcView.id===id){rcView=null; closeImport();} toast('Quittung gelöscht'); break; }
       case 'rcExport': openRcExport(actEl.dataset.q); break;
       case 'rcDoExport': actEl.disabled=true; try{ await rcDoExport(); } finally{ actEl.disabled=false; } break;
-      case 'rcDoDelete': { if(!rcExportList.length)break; if(!confirm(`${rcExportList.length} exportierte Quittungen endgültig aus dem Tool löschen?\n\nNur bestätigen, wenn die ZIP-Datei gespeichert ist.`))break;
+      case 'rcDoDelete': { if(!rcExportList.length)break; if(!await askDeleteCode(`${rcExportList.length} exportierte Quittungen endgültig aus dem Tool löschen?\nNur freigeben, wenn die ZIP-Datei gespeichert ist.`))break;
         const n=rcExportList.length; await deleteReceipts(rcExportList); rcExportList=[]; closeImport(); toast(`${nQ(n)} gelöscht. Speicher ist wieder frei.`); break; }
       case 'closeYE': yearEndList=[]; show('#overlay',false); $('#overlay').innerHTML=''; break;
       case 'yeExport': actEl.disabled=true; try{ await yearEndExport(); } finally{ actEl.disabled=false; } break;
       case 'yeDelete': { if(!yearEndList.length)break;
-        if(!confirm(`${yearEndList.length} exportierte Rechnungen endgültig aus dem Archiv löschen?\n\nNur bestätigen, wenn die ZIP-Datei gespeichert ist.`))break;
+        if(!await askDeleteCode(`${yearEndList.length} exportierte Rechnungen endgültig aus dem Archiv löschen?\nNur freigeben, wenn die ZIP-Datei gespeichert ist.`))break;
         const ids=yearEndList.map(i=>i.id); for(let i=0;i<ids.length;i+=400){ const b=writeBatch(db); ids.slice(i,i+400).forEach(id=>b.delete(doc(db,'invoices',id))); await b.commit(); }
         toast(`${ids.length} Rechnungen gelöscht. Jahresabschluss erledigt.`); yearEndList=[]; show('#overlay',false); $('#overlay').innerHTML=''; break; }
       case 'deleteAll': await deleteMany(invoices.slice(),'alle Bereiche'); break;
       case 'dupRow': openEditor(sameObject(inv)); toast('Neue Rechnung für das gleiche Objekt. Mengen eintragen und speichern.'); break;
       case 'edDup': { if(dirty&&!confirm('Ungespeicherte Änderungen verwerfen?'))break; const src=plain(draft); dirty=false; openEditor(sameObject(src)); toast('Neue Rechnung für das gleiche Objekt. Mengen eintragen und speichern.'); break; }
-      case 'delRow': if(confirm(`Rechnung ${inv.nr} (${inv.kunde||''}) endgültig löschen?`)){ await deleteDoc(doc(db,'invoices',id)); toast(`${inv.nr} gelöscht`); } break;
+      case 'delRow': if(await askDeleteCode(`Rechnung ${inv.nr} (${inv.kunde||''}) endgültig löschen?`)){ await deleteDoc(doc(db,'invoices',id)); toast(`${inv.nr} gelöscht`); } break;
       case 'pdf': { const c=plain(inv); c.id=inv.id; await exportPdf(c); break; }
       case 'remind': { const c=plain(inv); c.id=inv.id; c.erinnerung=todayIso(); await updateDoc(doc(db,'invoices',id),{erinnerung:c.erinnerung}); buildPdf(c,S,logoInfo).save(pdfFileName(c,S).replace('.pdf',' - Erinnerung.pdf')); toast('Erinnerung erstellt'); break; }
       case 'paid': await updateDoc(doc(db,'invoices',id),{status:'bezahlt',paidDate:todayIso(),paidAt:serverTimestamp()}); toast(`${inv.nr} ist bezahlt und im Archiv`); break;
@@ -1397,22 +1430,22 @@ document.addEventListener('click',async e=>{
       case 'edPdf': { const ok=await exportPdf(draft); if(ok){dirty=false; closeEditor(true);} break; }
       case 'edPaid': await saveInvoice(draft); await updateDoc(doc(db,'invoices',draft.id),{status:'bezahlt',paidDate:todayIso(),paidAt:serverTimestamp()}); toast(`${draft.nr} ist bezahlt und im Archiv`); closeEditor(true); break;
       case 'edUnpaid': await saveInvoice(draft); await updateDoc(doc(db,'invoices',draft.id),{status:'gesendet',paidDate:'',paidAt:null}); closeEditor(true); break;
-      case 'delete': if(confirm(`Rechnung ${draft.nr} endgültig löschen?`)){ await deleteDoc(doc(db,'invoices',draft.id)); toast(`${draft.nr} gelöscht`); closeEditor(true);} break;
+      case 'delete': if(await askDeleteCode(`Rechnung ${draft.nr} endgültig löschen?`)){ await deleteDoc(doc(db,'invoices',draft.id)); toast(`${draft.nr} gelöscht`); closeEditor(true);} break;
       case 'addCat': draft.positionen.push(posFromCat(actEl.dataset.key,0)); dirty=true; renderPositions(); { const inp=document.querySelector(`[data-pi="${draft.positionen.length-1}"][data-pf="menge"]`); inp&&inp.focus(); } break;
       case 'addFree': draft.positionen.push({key:'frei',bez:'',einheit:'m²',menge:0,preis:0}); dirty=true; renderPositions(); { const inp=document.querySelector(`[data-pi="${draft.positionen.length-1}"][data-pf="bez"]`); inp&&inp.focus(); } break;
       case 'posText': draft.positionen[+actEl.dataset.i].text=''; dirty=true; renderPositions(); { const t=document.querySelector(`textarea[data-pi="${actEl.dataset.i}"]`); t&&t.focus(); } break;
-      case 'delPos': draft.positionen.splice(+actEl.dataset.i,1); dirty=true; renderPositions(); break;
+      case 'delPos': if(!await askDeleteCode(`Position «${draft.positionen[+actEl.dataset.i].bez||'ohne Bezeichnung'}» aus der Rechnung löschen?`))break; draft.positionen.splice(+actEl.dataset.i,1); dirty=true; renderPositions(); break;
       // Einstellungen
       case 'saveSettings': { const d=plain(setDraft); delete d._dirty; d.katalog=d.katalog.filter(k=>k.bez).map((k,i)=>({...k,key:k.key||('pos'+Date.now()+i),preis:+k.preis||0}));
         await setDoc(doc(db,'settings','main'),d); setDraft=null; toast('Einstellungen gespeichert'); break; }
       case 'addCatItem': setDraft.katalog.push({key:'pos'+Date.now(),bez:'',einheit:'m²',preis:0}); setDraft._dirty=true; renderSettings(); break;
-      case 'delCat': setDraft.katalog.splice(+actEl.dataset.i,1); setDraft._dirty=true; renderSettings(); break;
+      case 'delCat': if(!await askDeleteCode(`Position «${setDraft.katalog[+actEl.dataset.i].bez||'ohne Bezeichnung'}» aus der Preisliste löschen?`))break; setDraft.katalog.splice(+actEl.dataset.i,1); setDraft._dirty=true; renderSettings(); break;
       case 'pickLogo': $('#logoInput').click(); break;
       case 'resetLogo': setDraft.logo=''; setDraft._dirty=true; renderSettings(); break;
       case 'uApprove': await updateDoc(doc(db,'users',id),{approved:true,approvedBy:user.email}); toast('Benutzer freigeschaltet'); break;
       case 'uBlock': await updateDoc(doc(db,'users',id),{approved:false}); toast('Benutzer gesperrt'); break;
       case 'uRole': { const u=users.find(x=>x.id===id); await updateDoc(doc(db,'users',id),{role:u.role==='admin'?'user':'admin'}); break; }
-      case 'uDel': if(confirm('Benutzer entfernen? Das Login bleibt in Firebase bestehen, hat aber keinen Zugriff mehr.')){ await deleteDoc(doc(db,'users',id)); } break;
+      case 'uDel': if(await askDeleteCode('Benutzer entfernen? Das Login bleibt in Firebase bestehen, hat aber keinen Zugriff mehr.')){ await deleteDoc(doc(db,'users',id)); } break;
     }
   }catch(err){ console.error(err); toast('Fehler: '+(err.code||err.message)); }
 });
